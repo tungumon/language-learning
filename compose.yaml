@@ -1,0 +1,24 @@
+services:
+  backend:
+    build: ./server
+    environment:
+      FLASHCARD_DB: /data/flashcards.sqlite3
+    volumes:
+      - flashcard-data:/data
+    healthcheck:
+      test: [ "CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/api/cards', timeout=2).close()" ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
+  frontend:
+    build: ./client
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${FLASHCARD_BIND_IP:-127.0.0.1}:8080:80"
+
+volumes:
+  flashcard-data:
